@@ -17,6 +17,9 @@ paginas = {
         st.Page("pages/fornecedores.py", title="Fornecedores", icon="🚚"),
         st.Page("pages/clientes.py", title="Clientes", icon="🧑"),
     ],
+    "Operações": [
+        st.Page("pages/compras.py", title="Compras", icon="🛒"),
+    ],
 }
 
 pg = st.navigation(paginas)
