@@ -104,7 +104,7 @@ def atualizar_produto(
         registrar_log(conn, usuario, "produto_atualizado", f"id={produto_id} nome={nome}")
 
 
-# ---------------- receita ----------------
+#receita
 def listar_receita(produto_id: int):
     return consultar(
         """

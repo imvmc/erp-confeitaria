@@ -21,7 +21,7 @@ def _momento(data: date):
     return datetime.combine(data, time(12, 0))
 
 
-# ---------------- consultas ----------------
+#consultas
 def listar_compras():
     return consultar(
         """
@@ -49,7 +49,7 @@ def itens_da_compra(compra_id: int):
     )
 
 
-# ---------------- registrar ----------------
+#registrar
 def registrar_compra(
     fornecedor_id: int,
     data_compra: date,
@@ -97,7 +97,7 @@ def registrar_compra(
 
     ts = _momento(data_compra)
 
-    # ---- uma única transação: ou grava tudo, ou nada ----
+    #uma única transação: ou grava tudo, ou nada
     with get_engine().begin() as conn:
         compra_id = conn.execute(
             text(
@@ -153,7 +153,7 @@ def registrar_compra(
     return compra_id, total
 
 
-# ---------------- cancelar ----------------
+#cancelar
 def cancelar_compra(compra_id: int, usuario: str):
     compra = consultar(
         "SELECT status FROM compras WHERE id = :c", {"c": compra_id}

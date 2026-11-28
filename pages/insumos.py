@@ -13,7 +13,7 @@ df = svc.listar_insumos()
 
 aba_lista, aba_novo, aba_editar = st.tabs(["Lista", "Novo insumo", "Editar"])
 
-# ---------- LISTA ----------
+#LISTA
 with aba_lista:
     mostrar_inativos = st.checkbox("Mostrar inativos", value=False)
     vis = df if mostrar_inativos else df[df["ativo"]]
@@ -42,7 +42,7 @@ with aba_lista:
             },
         )
 
-# ---------- NOVO ----------
+#NOVO
 with aba_novo:
     with st.form("form_novo", clear_on_submit=True):
         nome = st.text_input("Nome do insumo")
@@ -59,7 +59,7 @@ with aba_novo:
         except ValueError as e:
             st.error(str(e))
 
-# ---------- EDITAR ----------
+#EDITAR
 with aba_editar:
     if df.empty:
         st.info("Cadastre um insumo primeiro.")

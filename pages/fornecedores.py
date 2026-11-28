@@ -12,7 +12,7 @@ df = svc.listar_fornecedores()
 
 aba_lista, aba_novo, aba_editar = st.tabs(["Lista", "Novo fornecedor", "Editar"])
 
-# ---------- LISTA ----------
+#LISTA
 with aba_lista:
     mostrar_inativos = st.checkbox("Mostrar inativos", value=False)
     vis = df if mostrar_inativos else df[df["ativo"]]
@@ -27,7 +27,7 @@ with aba_lista:
             column_config={"nome": "Fornecedor", "telefone": "Telefone", "ativo": "Ativo"},
         )
 
-# ---------- NOVO ----------
+#NOVO
 with aba_novo:
     with st.form("form_novo", clear_on_submit=True):
         nome = st.text_input("Nome do fornecedor")
@@ -42,7 +42,7 @@ with aba_novo:
         except ValueError as e:
             st.error(str(e))
 
-# ---------- EDITAR ----------
+#EDITAR
 with aba_editar:
     if df.empty:
         st.info("Cadastre um fornecedor primeiro.")

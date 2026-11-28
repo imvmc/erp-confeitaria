@@ -19,6 +19,7 @@ paginas = {
     ],
     "Operações": [
         st.Page("pages/compras.py", title="Compras", icon="🛒"),
+        st.Page("pages/producao.py", title="Produção", icon="🧁"),
     ],
 }
 

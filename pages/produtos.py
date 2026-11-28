@@ -15,7 +15,7 @@ aba_lista, aba_novo, aba_editar, aba_receita = st.tabs(
     ["Lista", "Novo produto", "Editar", "Receita"]
 )
 
-# ---------- LISTA ----------
+#LISTA
 with aba_lista:
     mostrar_inativos = st.checkbox("Mostrar inativos", value=False)
     vis = df if mostrar_inativos else df[df["ativo"]]
@@ -75,7 +75,7 @@ with aba_lista:
             "O custo estimado usa o último custo de compra de cada insumo da receita."
         )
 
-# ---------- NOVO ----------
+#NOVO
 with aba_novo:
     with st.form("form_novo", clear_on_submit=True):
         nome = st.text_input("Nome do produto")
@@ -94,7 +94,7 @@ with aba_novo:
         except ValueError as e:
             st.error(str(e))
 
-# ---------- EDITAR ----------
+#EDITAR
 with aba_editar:
     if df.empty:
         st.info("Cadastre um produto primeiro.")
@@ -139,7 +139,7 @@ with aba_editar:
             except ValueError as e:
                 st.error(str(e))
 
-# ---------- RECEITA ----------
+#RECEITA
 with aba_receita:
     if df.empty:
         st.info("Cadastre um produto primeiro.")

@@ -1,4 +1,4 @@
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, time, timedelta, timezone
 
 try:
     from zoneinfo import ZoneInfo
@@ -11,6 +11,17 @@ except Exception:  # sem base de fusos instalada: usa UTC-3 fixo
 def hoje() -> date:
     """Data de hoje no horário de Pernambuco (o servidor do Streamlit usa UTC)."""
     return datetime.now(_TZ).date()
+
+
+def momento(data: date):
+    """None = agora (now() do banco). Data passada = meio-dia daquele dia.
+
+    Permite lançamentos retroativos (para formar histórico), mas o
+    log_operacoes sempre guarda o momento real do registro.
+    """
+    if data == hoje():
+        return None
+    return datetime.combine(data, time(12, 0))
 
 
 def brl(valor) -> str:
