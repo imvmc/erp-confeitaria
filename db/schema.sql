@@ -100,8 +100,9 @@ CREATE TABLE mov_estoque_insumos (
   insumo_id INT NOT NULL REFERENCES insumos(id),
   tipo TEXT NOT NULL CHECK (tipo IN ('entrada','saida')),
   quantidade NUMERIC(10,3) NOT NULL CHECK (quantidade > 0),
-  origem TEXT NOT NULL CHECK (origem IN ('compra','producao','ajuste')),
+  origem TEXT NOT NULL CHECK (origem IN ('compra','producao','ajuste','perda')),
   origem_id INT,
+  motivo TEXT,
   usuario_email TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -113,6 +114,7 @@ CREATE TABLE mov_estoque_produtos (
   quantidade INT NOT NULL CHECK (quantidade > 0),
   origem TEXT NOT NULL CHECK (origem IN ('producao','venda','perda','ajuste')),
   origem_id INT,
+  motivo TEXT,
   usuario_email TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );

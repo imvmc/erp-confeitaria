@@ -21,6 +21,7 @@ paginas = {
         st.Page("pages/compras.py", title="Compras", icon="🛒"),
         st.Page("pages/producao.py", title="Produção", icon="🧁"),
         st.Page("pages/vendas.py", title="Vendas", icon="💰"),
+        st.Page("pages/estoque.py", title="Estoque", icon="📦"),
     ],
     "Gestão": [
         st.Page("pages/financeiro.py", title="Financeiro", icon="🏦"),
