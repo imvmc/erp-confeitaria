@@ -13,6 +13,9 @@ paginas = {
     ],
     "Cadastros": [
         st.Page("pages/insumos.py", title="Insumos", icon="🥚"),
+        st.Page("pages/produtos.py", title="Produtos e receitas", icon="🎂"),
+        st.Page("pages/fornecedores.py", title="Fornecedores", icon="🚚"),
+        st.Page("pages/clientes.py", title="Clientes", icon="🧑"),
     ],
 }
 

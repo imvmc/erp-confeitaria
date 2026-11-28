@@ -1,4 +1,3 @@
-"""Autenticação (login Google) e controle de acesso por e-mail."""
 import streamlit as st
 
 
