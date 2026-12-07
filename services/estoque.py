@@ -31,7 +31,7 @@ _ALVOS = {
 }
 
 
-# saldos
+# ---------------- saldos ----------------
 def saldos_insumos() -> pd.DataFrame:
     """Saldo de cada insumo e valor estimado (saldo x último custo de compra)."""
     df = consultar(
@@ -58,7 +58,7 @@ def saldos_insumos() -> pd.DataFrame:
     return df
 
 
-# movimentações
+# ---------------- movimentações ----------------
 def movimentacoes(item_tipo: str, inicio: date, fim: date) -> pd.DataFrame:
     tabela_item, tabela_mov, coluna, _ = _ALVOS[item_tipo]
     unidade = "i.unidade" if item_tipo == "insumo" else "'un'::text"
@@ -80,7 +80,7 @@ def movimentacoes(item_tipo: str, inicio: date, fim: date) -> pd.DataFrame:
     return df
 
 
-# ajustes e perdas
+# ---------------- ajustes e perdas ----------------
 def registrar_ajuste(
     item_tipo: str,
     item_id: int,

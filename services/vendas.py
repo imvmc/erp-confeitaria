@@ -16,7 +16,7 @@ FORMAS = {
 }
 
 
-# consultas
+# ---------------- consultas ----------------
 def listar_vendas():
     return consultar(
         """
@@ -89,7 +89,7 @@ def comprovante_texto(venda_id: int) -> str:
     return "\n".join(linhas)
 
 
-# registrar
+# ---------------- registrar ----------------
 def registrar_venda(
     cliente_id: int | None,
     data_venda: date,
@@ -146,7 +146,7 @@ def registrar_venda(
     ts = momento(data_venda)
     pago = forma_pagamento != "fiado"
 
-    # uma única transação: ou grava tudo, ou nada
+    # ---- uma única transação: ou grava tudo, ou nada ----
     with get_engine().begin() as conn:
         faltas = []
         for produto_id, nome, qtd, _ in linhas:
@@ -241,7 +241,7 @@ def registrar_venda(
     return venda_id, total
 
 
-# cancelar
+# ---------------- cancelar ----------------
 def cancelar_venda(venda_id: int, usuario: str):
     venda = consultar(
         "SELECT status, forma_pagamento FROM vendas WHERE id = :i", {"i": venda_id}

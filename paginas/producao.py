@@ -1,21 +1,45 @@
+from services.auth import exigir_acesso
+
+exigir_acesso()  # nenhuma página funciona sem login Google + e-mail autorizado
+
 import streamlit as st
 
 from services import producao as svc
 from services import produtos as prod_svc
-from services.util import brl, hoje
+from services import ui
+from services.util import brl, hoje, janela_30d
 
-st.title("🧁 Produção")
+ui.cabecalho("Produção", "Transforma insumos em produtos acabados, com o custo de cada lote", "🧁")
 
 if msg := st.session_state.pop("flash", None):
     st.success(msg)
 
 usuario = st.user.email
 
+_ini, _fim, _pini, _pfim = janela_30d()
+
+_hist = svc.listar_producoes()
+_ok = _hist[_hist["status"] == "concluida"].copy()
+_ok["quantidade"] = _ok["quantidade"].astype(float)
+_ok["custo_total"] = _ok["custo_total"].astype(float)
+_cur = ui.no_periodo(_ok, "data", _ini, _fim)
+_ant = ui.no_periodo(_ok, "data", _pini, _pfim)
+_un = _cur["quantidade"].sum()
+ui.metricas([
+    dict(rotulo="Lotes (30 dias)", valor=len(_cur), delta=ui.delta_pct(len(_cur), len(_ant))),
+    dict(rotulo="Unidades produzidas", valor=f"{_un:.0f}",
+         delta=ui.delta_pct(_un, _ant["quantidade"].sum())),
+    dict(rotulo="Custo da produção", valor=brl(_cur["custo_total"].sum()), inverso=True,
+         delta=ui.delta_pct(_cur["custo_total"].sum(), _ant["custo_total"].sum())),
+    dict(rotulo="Custo médio por unidade", valor=brl(_cur["custo_total"].sum() / _un if _un else 0)),
+])
+st.write("")
+
 aba_nova, aba_hist, aba_cancelar = st.tabs(
-    ["Nova produção", "Histórico", "Cancelar produção"]
+    ["🧁 Nova produção", "📋 Histórico", "↩️ Cancelar produção"]
 )
 
-#NOVA PRODUÇÃO
+# ---------- NOVA PRODUÇÃO ----------
 with aba_nova:
     prods = prod_svc.listar_produtos()
     prods = prods[prods["ativo"]]
@@ -64,7 +88,7 @@ with aba_nova:
             st.dataframe(
                 nec[["nome", "unidade", "necessario", "saldo", "situacao"]],
                 hide_index=True,
-                use_container_width=True,
+                width="stretch",
                 column_config={
                     "nome": "Insumo",
                     "unidade": "Unidade",
@@ -91,7 +115,7 @@ with aba_nova:
             except ValueError as e:
                 st.error(str(e))
 
-#HISTÓRICO
+# ---------- HISTÓRICO ----------
 with aba_hist:
     hist = svc.listar_producoes()
     if hist.empty:
@@ -114,7 +138,7 @@ with aba_hist:
                 ]
             ],
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
             column_config={
                 "id": "Nº",
                 "data": "Data",
@@ -142,7 +166,7 @@ with aba_hist:
         st.dataframe(
             cons[["nome", "quantidade", "unidade"]],
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
             column_config={
                 "nome": "Insumo",
                 "quantidade": st.column_config.NumberColumn("Consumido", format="%.3f"),
@@ -150,7 +174,7 @@ with aba_hist:
             },
         )
 
-#CANCELAR
+# ---------- CANCELAR ----------
 with aba_cancelar:
     hist = svc.listar_producoes()
     ativas = hist[hist["status"] == "concluida"] if not hist.empty else hist

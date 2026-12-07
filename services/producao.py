@@ -10,7 +10,7 @@ CENT = Decimal("0.01")
 MILI = Decimal("0.001")
 
 
-#consultas
+# ---------------- consultas ----------------
 def calcular_necessidade(produto_id: int, quantidade: int):
     """Insumos necessários para produzir `quantidade` unidades, com o saldo atual."""
     return consultar(
@@ -88,7 +88,7 @@ def _custo_unitario(conn, insumo_id: int, data: date) -> Decimal:
     return Decimal(str(custo)) if custo is not None else Decimal("0")
 
 
-#registrar
+# ---------------- registrar ----------------
 def registrar_producao(
     produto_id: int, quantidade: int, data_producao: date, usuario: str
 ):
@@ -121,7 +121,7 @@ def registrar_producao(
     qtd = int(quantidade)
     ts = momento(data_producao)
 
-    #uma única transação: ou grava tudo, ou nada
+    # ---- uma única transação: ou grava tudo, ou nada ----
     with get_engine().begin() as conn:
         consumos = []
         faltas = []
@@ -209,7 +209,7 @@ def registrar_producao(
     return producao_id, custo_total
 
 
-#cancelar
+# ---------------- cancelar ----------------
 def cancelar_producao(producao_id: int, usuario: str):
     p = consultar(
         "SELECT produto_id, quantidade, status FROM producoes WHERE id = :i",

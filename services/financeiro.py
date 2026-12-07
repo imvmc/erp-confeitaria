@@ -45,7 +45,7 @@ def listar_contas_receber() -> pd.DataFrame:
     return _datas(df, ["data_venda", "vencimento", "recebido_em"])
 
 
-#baixas
+# ---------------- baixas ----------------
 def pagar_conta(conta_id: int, data_pagamento: date, usuario: str):
     c = consultar(
         """
@@ -120,7 +120,7 @@ def receber_conta(conta_id: int, data_recebimento: date, usuario: str):
         )
 
 
-#fluxo de caixa
+# ---------------- fluxo de caixa ----------------
 _MOVIMENTOS = """
     WITH mov AS (
         SELECT (recebido_em AT TIME ZONE 'America/Recife')::date AS dia,
@@ -188,7 +188,7 @@ def projecao() -> pd.DataFrame:
     return _datas(df, ["mes"])
 
 
-#resumo
+# ---------------- resumo ----------------
 def resumo(inicio: date, fim: date) -> dict:
     df = consultar(
         """

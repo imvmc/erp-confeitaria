@@ -1,3 +1,7 @@
+from services.auth import exigir_acesso
+
+exigir_acesso()  # nenhuma página funciona sem login Google + e-mail autorizado
+
 from datetime import timedelta
 
 import streamlit as st
@@ -5,9 +9,10 @@ import streamlit as st
 from services import estoque as svc
 from services import insumos as ins_svc
 from services import produtos as prod_svc
+from services import ui
 from services.util import brl, hoje
 
-st.title("📦 Estoque")
+ui.cabecalho("Estoque", "Saldos, movimentações e ajustes de insumos e produtos acabados", "📦")
 
 if msg := st.session_state.pop("flash", None):
     st.success(msg)
@@ -15,10 +20,10 @@ if msg := st.session_state.pop("flash", None):
 usuario = st.user.email
 
 aba_saldos, aba_mov, aba_ajuste = st.tabs(
-    ["Saldos", "Movimentações", "Ajuste / perda"]
+    ["📊 Saldos", "🔁 Movimentações", "🛠️ Ajuste / perda"]
 )
 
-# SALDOS
+# ---------- SALDOS ----------
 with aba_saldos:
     c1, c2 = st.columns([2, 1])
     tipo = c1.radio(
@@ -54,7 +59,7 @@ with aba_saldos:
                     ]
                 ],
                 hide_index=True,
-                use_container_width=True,
+                width="stretch",
                 column_config={
                     "nome": "Insumo",
                     "unidade": "Unidade",
@@ -101,7 +106,7 @@ with aba_saldos:
                     ]
                 ],
                 hide_index=True,
-                use_container_width=True,
+                width="stretch",
                 column_config={
                     "nome": "Produto",
                     "saldo": st.column_config.NumberColumn("Saldo (un)", format="%.0f"),
@@ -117,7 +122,7 @@ with aba_saldos:
                 },
             )
 
-# MOVIMENTAÇÕES
+# ---------- MOVIMENTAÇÕES ----------
 with aba_mov:
     m1, m2, m3 = st.columns(3)
     tipo_m = m1.radio(
@@ -163,7 +168,7 @@ with aba_mov:
                     ]
                 ],
                 hide_index=True,
-                use_container_width=True,
+                width="stretch",
                 column_config={
                     "data_hora": st.column_config.DatetimeColumn(
                         "Data e hora", format="DD/MM/YYYY HH:mm"
@@ -186,7 +191,7 @@ with aba_mov:
             )
             st.caption("Mostra no máximo as 2000 movimentações mais recentes do período.")
 
-# AJUSTE / PERDA
+# ---------- AJUSTE / PERDA ----------
 with aba_ajuste:
     st.caption(
         "Use para registrar inventário (contagem), correções e perdas. "

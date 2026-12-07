@@ -1,3 +1,7 @@
+from services.auth import exigir_acesso
+
+exigir_acesso()  # nenhuma página funciona sem login Google + e-mail autorizado
+
 from datetime import timedelta
 
 import pandas as pd
@@ -6,17 +10,35 @@ import streamlit as st
 from services import compras as svc
 from services import fornecedores as forn_svc
 from services import insumos as ins_svc
-from services.util import brl, hoje
+from services import ui
+from services.util import brl, hoje, janela_30d
 
-st.title("🛒 Compras")
+ui.cabecalho("Compras", "Entrada de insumos no estoque e geração das contas a pagar", "🛒")
 
 if msg := st.session_state.pop("flash", None):
     st.success(msg)
 
 usuario = st.user.email
 
+_ini, _fim, _pini, _pfim = janela_30d()
+
+_hist = svc.listar_compras()
+_ok = _hist[_hist["status"] == "recebida"].copy()
+_ok["total"] = _ok["total"].astype(float)
+_cur = ui.no_periodo(_ok, "data_compra", _ini, _fim)
+_ant = ui.no_periodo(_ok, "data_compra", _pini, _pfim)
+_abertas = _hist[_hist["status_pagamento"] == "aberta"]
+ui.metricas([
+    dict(rotulo="Compras (30 dias)", valor=len(_cur), delta=ui.delta_pct(len(_cur), len(_ant))),
+    dict(rotulo="Valor comprado (30 dias)", valor=brl(_cur["total"].sum()),
+         delta=ui.delta_pct(_cur["total"].sum(), _ant["total"].sum()), inverso=True),
+    dict(rotulo="Valor médio por compra", valor=brl(_cur["total"].mean() if len(_cur) else 0)),
+    dict(rotulo="A pagar (em aberto)", valor=brl(_abertas["total"].astype(float).sum())),
+])
+st.write("")
+
 aba_nova, aba_hist, aba_cancelar = st.tabs(
-    ["Nova compra", "Histórico", "Cancelar compra"]
+    ["🛒 Nova compra", "📋 Histórico", "↩️ Cancelar compra"]
 )
 
 # ---------- NOVA COMPRA ----------
@@ -96,7 +118,7 @@ with aba_nova:
             st.dataframe(
                 cart[["insumo", "quantidade", "unidade", "custo", "subtotal"]],
                 hide_index=True,
-                use_container_width=True,
+                width="stretch",
                 column_config={
                     "insumo": "Insumo",
                     "quantidade": st.column_config.NumberColumn("Quantidade", format="%.3f"),
@@ -154,7 +176,7 @@ with aba_hist:
                 ]
             ],
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
             column_config={
                 "id": "Nº",
                 "data_compra": "Data",
@@ -182,7 +204,7 @@ with aba_hist:
         st.dataframe(
             itens[["nome", "quantidade", "unidade", "custo_unitario", "subtotal"]],
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
             column_config={
                 "nome": "Insumo",
                 "quantidade": st.column_config.NumberColumn("Quantidade", format="%.3f"),

@@ -1,4 +1,3 @@
-"""Regras de negócio do cadastro de insumos."""
 from sqlalchemy import text
 
 from db.conexao import consultar, get_engine, registrar_log
@@ -98,3 +97,36 @@ def atualizar_insumo(
             {"n": nome, "u": unidade, "m": estoque_minimo, "a": ativo, "i": insumo_id},
         )
         registrar_log(conn, usuario, "insumo_atualizado", f"id={insumo_id} nome={nome}")
+
+
+def ficha_insumo(insumo_id: int) -> dict:
+    """Histórico de compras (custo), consumo recente e produtos que usam o insumo."""
+    hist = consultar(
+        """
+        SELECT c.data_compra, f.nome AS fornecedor, ci.quantidade, ci.custo_unitario
+        FROM compra_itens ci
+        JOIN compras c ON c.id = ci.compra_id
+        JOIN fornecedores f ON f.id = c.fornecedor_id
+        WHERE ci.insumo_id = :i AND c.status = 'recebida'
+        ORDER BY c.data_compra, c.id
+        """,
+        {"i": insumo_id},
+    )
+    consumo = consultar(
+        """
+        SELECT COALESCE(SUM(quantidade), 0) AS q
+        FROM mov_estoque_insumos
+        WHERE insumo_id = :i AND tipo = 'saida' AND origem IN ('producao', 'perda')
+          AND created_at >= now() - interval '30 days'
+        """,
+        {"i": insumo_id},
+    ).iloc[0]["q"]
+    usado_em = consultar(
+        """
+        SELECT p.nome AS produto, r.quantidade
+        FROM receita_itens r JOIN produtos p ON p.id = r.produto_id
+        WHERE r.insumo_id = :i ORDER BY p.nome
+        """,
+        {"i": insumo_id},
+    )
+    return {"historico": hist, "consumo_30d": float(consumo), "usado_em": usado_em}

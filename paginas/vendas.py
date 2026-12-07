@@ -1,3 +1,7 @@
+from services.auth import exigir_acesso
+
+exigir_acesso()  # nenhuma página funciona sem login Google + e-mail autorizado
+
 from datetime import timedelta
 
 import pandas as pd
@@ -6,20 +10,38 @@ import streamlit as st
 from services import clientes as cli_svc
 from services import produtos as prod_svc
 from services import vendas as svc
-from services.util import brl, hoje
+from services import ui
+from services.util import brl, hoje, janela_30d
 
-st.title("💰 Vendas")
+ui.cabecalho("Vendas", "Pedidos, pagamentos, comprovantes e o que está a receber", "💰")
 
 if msg := st.session_state.pop("flash", None):
     st.success(msg)
 
 usuario = st.user.email
 
+_ini, _fim, _pini, _pfim = janela_30d()
+
+_hist = svc.listar_vendas()
+_ok = _hist[_hist["status"] == "concluida"].copy()
+_ok["total"] = _ok["total"].astype(float)
+_cur = ui.no_periodo(_ok, "data_venda", _ini, _fim)
+_ant = ui.no_periodo(_ok, "data_venda", _pini, _pfim)
+_fat = _cur["total"].sum()
+_aberto = _hist[_hist["status_recebimento"] == "aberta"]["total"].astype(float).sum()
+ui.metricas([
+    dict(rotulo="Vendas (30 dias)", valor=len(_cur), delta=ui.delta_pct(len(_cur), len(_ant))),
+    dict(rotulo="Faturamento (30 dias)", valor=brl(_fat), delta=ui.delta_pct(_fat, _ant["total"].sum())),
+    dict(rotulo="Ticket médio", valor=brl(_fat / len(_cur) if len(_cur) else 0)),
+    dict(rotulo="Fiado a receber", valor=brl(_aberto), ajuda="Vendas a prazo ainda não recebidas."),
+])
+st.write("")
+
 aba_nova, aba_hist, aba_cancelar = st.tabs(
-    ["Nova venda", "Histórico e comprovante", "Cancelar venda"]
+    ["💰 Nova venda", "🧾 Histórico e comprovante", "↩️ Cancelar venda"]
 )
 
-#NOVA VENDA
+# ---------- NOVA VENDA ----------
 with aba_nova:
     prods = prod_svc.listar_produtos()
     prods = prods[prods["ativo"]]
@@ -113,7 +135,7 @@ with aba_nova:
             st.dataframe(
                 cart[["produto", "quantidade", "preco", "subtotal"]],
                 hide_index=True,
-                use_container_width=True,
+                width="stretch",
                 column_config={
                     "produto": "Produto",
                     "quantidade": "Quantidade",
@@ -154,7 +176,7 @@ with aba_nova:
                 except ValueError as e:
                     st.error(str(e))
 
-#HISTÓRICO E COMPROVANTE
+# ---------- HISTÓRICO E COMPROVANTE ----------
 with aba_hist:
     hist = svc.listar_vendas()
     if hist.empty:
@@ -178,7 +200,7 @@ with aba_hist:
                 ]
             ],
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
             column_config={
                 "id": "Nº",
                 "data_venda": "Data",
@@ -209,7 +231,7 @@ with aba_hist:
             mime="text/plain",
         )
 
-#CANCELAR
+# ---------- CANCELAR ----------
 with aba_cancelar:
     hist = svc.listar_vendas()
     ativas = hist[hist["status"] == "concluida"] if not hist.empty else hist

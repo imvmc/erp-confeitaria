@@ -104,7 +104,7 @@ def atualizar_produto(
         registrar_log(conn, usuario, "produto_atualizado", f"id={produto_id} nome={nome}")
 
 
-#receita
+# ---------------- receita ----------------
 def listar_receita(produto_id: int):
     return consultar(
         """
@@ -160,3 +160,65 @@ def remover_item_receita(item_id: int, produto_id: int, usuario: str):
         registrar_log(
             conn, usuario, "receita_item_removido", f"produto={produto_id} item={item_id}"
         )
+
+
+def ficha_produto(produto_id: int) -> dict:
+    """Composição do custo, vendas recentes e produções do produto."""
+    composicao = consultar(
+        """
+        WITH ultimo_custo AS (
+            SELECT DISTINCT ON (ci.insumo_id) ci.insumo_id, ci.custo_unitario
+            FROM compra_itens ci
+            JOIN compras c ON c.id = ci.compra_id
+            WHERE c.status = 'recebida'
+            ORDER BY ci.insumo_id, c.created_at DESC, ci.id DESC
+        )
+        SELECT i.nome, i.unidade, r.quantidade,
+               COALESCE(uc.custo_unitario, 0) AS custo_unitario,
+               r.quantidade * COALESCE(uc.custo_unitario, 0) AS custo_item
+        FROM receita_itens r
+        JOIN insumos i ON i.id = r.insumo_id
+        LEFT JOIN ultimo_custo uc ON uc.insumo_id = r.insumo_id
+        WHERE r.produto_id = :p
+        ORDER BY custo_item DESC
+        """,
+        {"p": produto_id},
+    )
+    semanal = consultar(
+        """
+        SELECT date_trunc('week', v.data_venda::timestamp)::date AS semana,
+               SUM(vi.quantidade) AS unidades,
+               SUM(vi.quantidade * vi.preco_unitario) AS receita
+        FROM venda_itens vi JOIN vendas v ON v.id = vi.venda_id
+        WHERE vi.produto_id = :p AND v.status = 'concluida'
+          AND v.data_venda >= CURRENT_DATE - 182
+        GROUP BY 1 ORDER BY 1
+        """,
+        {"p": produto_id},
+    )
+    resumo = consultar(
+        """
+        SELECT COALESCE(SUM(vi.quantidade), 0) AS unidades,
+               COALESCE(SUM(vi.quantidade * vi.preco_unitario), 0) AS receita
+        FROM venda_itens vi JOIN vendas v ON v.id = vi.venda_id
+        WHERE vi.produto_id = :p AND v.status = 'concluida'
+          AND v.data_venda >= CURRENT_DATE - 90
+        """,
+        {"p": produto_id},
+    ).iloc[0]
+    producoes = consultar(
+        """
+        SELECT (created_at AT TIME ZONE 'America/Recife')::date AS data,
+               quantidade, custo_total, status
+        FROM producoes WHERE produto_id = :p
+        ORDER BY created_at DESC, id DESC LIMIT 8
+        """,
+        {"p": produto_id},
+    )
+    return {
+        "composicao": composicao,
+        "semanal": semanal,
+        "unidades_90d": float(resumo["unidades"]),
+        "receita_90d": float(resumo["receita"]),
+        "producoes": producoes,
+    }

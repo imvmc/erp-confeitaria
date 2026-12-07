@@ -1,0 +1,21 @@
+[theme]
+base = "light"
+primaryColor = "#FF2E93"
+backgroundColor = "#FFC9EA"
+secondaryBackgroundColor = "#FFE6F5"
+textColor = "#5A1741"
+linkColor = "#C2188A"
+borderColor = "#FFA6D9"
+baseRadius = "large"
+font = "sans serif"
+
+[theme.sidebar]
+backgroundColor = "#FF5CB8"
+secondaryBackgroundColor = "#FF7FC8"
+textColor = "#FFFFFF"
+
+[client]
+toolbarMode = "minimal"
+
+[server]
+enableStaticServing = true

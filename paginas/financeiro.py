@@ -1,9 +1,14 @@
+from services.auth import exigir_acesso
+
+exigir_acesso()  # nenhuma página funciona sem login Google + e-mail autorizado
+
 import streamlit as st
 
 from services import financeiro as svc
+from services import ui
 from services.util import brl, hoje
 
-st.title("🏦 Financeiro")
+ui.cabecalho("Financeiro", "Contas a pagar e a receber, fluxo de caixa e resultado do período", "🏦")
 
 if msg := st.session_state.pop("flash", None):
     st.success(msg)
@@ -11,7 +16,7 @@ if msg := st.session_state.pop("flash", None):
 usuario = st.user.email
 
 aba_resumo, aba_pagar, aba_receber, aba_fluxo = st.tabs(
-    ["Resumo", "Contas a pagar", "Contas a receber", "Fluxo de caixa"]
+    ["📈 Resumo", "💸 Contas a pagar", "💵 Contas a receber", "🌊 Fluxo de caixa"]
 )
 
 
@@ -29,7 +34,7 @@ def filtrar(df, opcao: str):
     return df
 
 
-# RESUMO
+# ---------- RESUMO ----------
 with aba_resumo:
     c1, c2 = st.columns(2)
     ini = c1.date_input("De", value=hoje().replace(day=1), key="resumo_ini")
@@ -61,7 +66,7 @@ with aba_resumo:
             "Recebido e pago mostram o dinheiro que realmente entrou e saiu."
         )
 
-# CONTAS A PAGAR
+# ---------- CONTAS A PAGAR ----------
 with aba_pagar:
     contas = svc.listar_contas_pagar()
     if contas.empty:
@@ -86,7 +91,7 @@ with aba_pagar:
         st.dataframe(
             vis[["id", "compra_id", "fornecedor", "valor", "vencimento", "situacao", "pago_em"]],
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
             column_config={
                 "id": "Conta",
                 "compra_id": "Compra",
@@ -128,7 +133,7 @@ with aba_pagar:
                 except ValueError as e:
                     st.error(str(e))
 
-# CONTAS A RECEBER
+# ---------- CONTAS A RECEBER ----------
 with aba_receber:
     contas = svc.listar_contas_receber()
     if contas.empty:
@@ -153,7 +158,7 @@ with aba_receber:
         st.dataframe(
             vis[["id", "venda_id", "cliente", "valor", "vencimento", "situacao", "recebido_em"]],
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
             column_config={
                 "id": "Conta",
                 "venda_id": "Venda",
@@ -195,7 +200,7 @@ with aba_receber:
                 except ValueError as e:
                     st.error(str(e))
 
-# FLUXO DE CAIXA
+# ---------- FLUXO DE CAIXA ----------
 with aba_fluxo:
     f1, f2, f3 = st.columns(3)
     ini = f1.date_input("De", value=hoje().replace(day=1), key="fluxo_ini")
@@ -224,7 +229,7 @@ with aba_fluxo:
             st.dataframe(
                 fluxo[["periodo", "entradas", "saidas", "saldo", "saldo_acumulado"]],
                 hide_index=True,
-                use_container_width=True,
+                width="stretch",
                 column_config={
                     "periodo": st.column_config.DateColumn("Período", format=formato),
                     "entradas": st.column_config.NumberColumn("Entradas", format="R$ %.2f"),
@@ -238,9 +243,9 @@ with aba_fluxo:
 
             graf = fluxo.set_index("periodo")
             st.caption("Entradas e saídas")
-            st.bar_chart(graf[["entradas", "saidas"]])
+            st.bar_chart(graf[["entradas", "saidas"]], color=["#1E9E5A", "#FF2E93"])
             st.caption("Saldo acumulado")
-            st.line_chart(graf[["saldo_acumulado"]])
+            st.line_chart(graf[["saldo_acumulado"]], color="#C2188A")
 
     st.divider()
     st.subheader("Previsão: contas em aberto por mês de vencimento")
@@ -253,7 +258,7 @@ with aba_fluxo:
         st.dataframe(
             prev,
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
             column_config={
                 "mes": st.column_config.DateColumn("Mês", format="MM/YYYY"),
                 "a_receber": st.column_config.NumberColumn("A receber", format="R$ %.2f"),
@@ -263,4 +268,4 @@ with aba_fluxo:
                 ),
             },
         )
-        st.bar_chart(prev.set_index("mes")[["a_receber", "a_pagar"]])
+        st.bar_chart(prev.set_index("mes")[["a_receber", "a_pagar"]], color=["#1E9E5A", "#FF2E93"])

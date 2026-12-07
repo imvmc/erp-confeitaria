@@ -1,5 +1,3 @@
--- ERP Confeitaria - schema PostgreSQL (Supabase)
-
 CREATE TABLE clientes (
   id SERIAL PRIMARY KEY,
   nome TEXT NOT NULL,
