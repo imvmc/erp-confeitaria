@@ -35,7 +35,7 @@ scripts/gerar_dados.py  gera um ano de operação usando os próprios serviços 
 assets/, static/        logos e fontes (licenças incluídas em static/fonts)
 .streamlit/
   config.toml           tema visual
-  secrets.toml.example  modelo de configuração (SEM credenciais)
+  secrets.toml modelo de configuração
 requirements.txt        dependências
 ```
 
@@ -57,8 +57,7 @@ Crie um banco (por exemplo, um projeto gratuito no Supabase) e execute **uma vez
 restrições. Os arquivos `migracao_001` e `migracao_002` já estão incorporados ao `schema.sql`; ficam no repositório
 apenas como histórico da evolução do banco (só devem ser executados em um banco criado com uma versão anterior).
 
-### 3. Configuração (credenciais ficam fora do código)
-Copie `.streamlit/secrets.toml.example` para `.streamlit/secrets.toml` e preencha:
+### 3. Configuração (credenciais ficam fora do código).
 - `[db] url`: string de conexão PostgreSQL (no Supabase use o **Session pooler**), no formato `postgresql+psycopg2://...`;
 - `[auth]`: credenciais OAuth do Google (Google Cloud > Credenciais > ID do cliente OAuth > Aplicativo da Web) e o
   `redirect_uri` `http://localhost:8501/oauth2callback` cadastrado como URI autorizado;
@@ -68,12 +67,12 @@ Copie `.streamlit/secrets.toml.example` para `.streamlit/secrets.toml` e preench
 ```bash
 python -m streamlit run app.py
 ```
-Abra http://localhost:8501 e entre com uma conta Google autorizada.
+Abra http://localhost:8501 e entre com uma conta autorizada.
 
-### 5. (Opcional) Povoar o banco com dados de um ano
+### 5. Povoar o banco com dados de um ano
 ```bash
-python scripts/gerar_dados.py --simular     # apenas planeja e mostra o resumo, sem gravar
-python scripts/gerar_dados.py               # grava (pede confirmação; ~30 min em banco remoto)
+python scripts/gerar_dados.py --simular
+python scripts/gerar_dados.py    
 ```
 O script **não insere nada direto nas tabelas**: ele chama as mesmas funções das telas (compras, produção, vendas,
 perdas, pagamentos), então todas as regras de negócio são aplicadas. Os registros ficam com o usuário
