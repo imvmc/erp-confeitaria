@@ -3,8 +3,8 @@
 Sistema de gestão (ERP simplificado) para uma confeitaria, desenvolvido para o projeto prático da disciplina
 **Sistemas de Informação e Tecnologias** (UFAPE, Bacharelado em Ciência da Computação, 2026.2).
 
-- **Aluno:** [preencher o nome]
-- **Aplicação publicada:** https://erp-confeitaria.streamlit.app *(acesso restrito por e-mail; o e-mail do professor precisa estar na lista de acesso)*
+- **Aluno:** Vinícius Mendes de Carvalho
+- **Aplicação publicada:** https://erp-confeitaria.streamlit.app *(acesso restrito por e-mail)*
 
 O sistema cobre a camada operacional (1ª VA): cadastros, compras, produção, vendas, estoque e financeiro, todos
 integrados e gravando em um banco PostgreSQL, com um painel gerencial inicial.
